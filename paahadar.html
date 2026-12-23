@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>পাহারাদার AI</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:20px}
+h1{font-size:28px} textarea{width:100%;height:150px;font-size:17px;border-radius:12px;padding:12px;box-sizing:border-box}
+button{width:100%;padding:16px;font-size:19px;border:0;border-radius:12px;background:#22c55e;color:#fff;margin-top:14px;font-weight:bold}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin-top:18px;line-height:1.7}
+.bar{height:14px;background:#334155;border-radius:99px;overflow:hidden}.fill{height:100%;background:#ef4444}
+</style></head><body>
+<h1>🛡️ পাহারাদার AI</h1>
+<p>সন্দেহজনক SMS, WhatsApp মেসেজ বা লিংক এখানে বসাও।</p>
+<textarea id="t" placeholder="মেসেজটা এখানে দাও..."></textarea>
+<button onclick="check()">যাচাই করো</button>
+<div id="out"></div>
+<script>
+function check(){
+ let raw=document.getElementById('t').value, t=raw.toLowerCase(), score=0, reasons=[];
+ const hit=(p,r,...w)=>{if(w.some(x=>t.includes(x))){score+=p;reasons.push(r)}};
+ hit(35,"OTP / পিন / পাসওয়ার্ড চাওয়া হয়েছে","otp","ওটিপি","pin","পিন","password","পাসওয়ার্ড","verification code");
+ hit(20,"ভয় দেখানো / তাড়াহুড়া করানো হচ্ছে","বন্ধ হয়ে যাবে","ব্লক","blocked","suspended","জরুরি","urgent","এখনই","immediately","শেষ সুযোগ");
+ hit(15,"টাকা / পুরস্কারের লোভ দেখানো হচ্ছে","জিতেছেন","won","prize","পুরস্কার","লটারি","lottery","ফ্রি টাকা","bonus");
+ hit(15,"ব্যাংক/মোবাইল ব্যাংকিংয়ের নাম ব্যবহার করা হয়েছে","বিকাশ","bkash","নগদ","nagad","রকেট","rocket","ব্যাংক","bank","account");
+ hit(20,"অ্যাপ ইনস্টল করতে বলা হচ্ছে",".apk","install করুন","ডাউনলোড করুন","download app");
+ hit(10,"ব্যক্তিগত তথ্য চাওয়া হয়েছে","nid","জাতীয় পরিচয়","কার্ড নম্বর","card number","cvv");
+ let urls=t.match(/(https?:\/\/|www\.)[^\s]+|[\w-]+\.(com|net|org|info|xyz|top|click|link|site|online|bd)[^\s]*/g)||[];
+ if(urls.length){score+=15;reasons.push("মেসেজে লিংক আছে: "+urls[0]);
+   if(urls.some(u=>[".xyz",".top",".click","bit.ly","tinyurl","-login","verify-","secure-","free-"].some(b=>u.includes(b)))){score+=25;reasons.push("লিংকটা ভুয়া ওয়েবসাইটের মতো দেখাচ্ছে")}
+   if(urls.every(u=>["bkash.com","nagad.com.bd","google.com","facebook.com","gov.bd"].some(r=>u.includes(r)))){score-=20;reasons.push("লিংকটা পরিচিত আসল ওয়েবসাইটের")}}
+ if(/01[3-9]\d{8}/.test(t)&&score>0){score+=10;reasons.push("ব্যক্তিগত মোবাইল নম্বর থেকে যোগাযোগ করতে বলা হচ্ছে")}
+ score=Math.max(0,Math.min(100,score));
+ let level=score>=70?"🔴 খুব বিপজ্জনক — সম্ভবত স্ক্যাম":score>=40?"🟠 সন্দেহজনক — সাবধান":score>=15?"🟡 কিছুটা সন্দেহ আছে":"🟢 আপাতত নিরাপদ মনে হচ্ছে";
+ if(!reasons.length)reasons=["সন্দেহজনক কিছু পাওয়া যায়নি"];
+ document.getElementById('out').innerHTML=`<div class="card"><h2>${level}</h2><p>ঝুঁকির স্কোর: <b>${score} / 100</b></p><div class="bar"><div class="fill" style="width:${score}%"></div></div><p><b>কেন:</b></p>${reasons.map(r=>"• "+r).join("<br>")}${score>=40?"<p>⚠️ লিংকে ক্লিক করো না, OTP/পিন কাউকে দিও না।</p>":""}</div>`;
+}
+</script></body></html>
